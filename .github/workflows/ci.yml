@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Python syntax
+        run: python -m py_compile generator/generate.py spark/stream.py
+
+      - name: Start the pipeline
+        run: docker compose up -d
+
+      - name: Check that sales reach the database
+        run: |
+          for i in $(seq 1 60); do
+            count=$(docker compose exec -T postgres psql -U sales -d salesdb -tAc "SELECT COUNT(*) FROM fact_sales" || echo 0)
+            if [ "${count:-0}" -gt 0 ]; then
+              echo "Success: $count sales saved"
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
