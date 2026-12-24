@@ -26,3 +26,7 @@ jobs:
           done
           docker compose logs
           exit 1
+          
+      - name: Show logs if failed
+        if: failure()
+        run: docker compose logs postgres
