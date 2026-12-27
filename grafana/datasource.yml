@@ -1,0 +1,12 @@
+apiVersion: 1
+datasources:
+  - name: SalesDB
+    type: postgres
+    url: postgres:5432
+    user: sales
+    secureJsonData:
+      password: sales
+    jsonData:
+      database: salesdb
+      sslmode: disable
+    isDefault: true
